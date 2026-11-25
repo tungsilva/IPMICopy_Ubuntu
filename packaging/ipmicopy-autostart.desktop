@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IPMICopy shortcut
+Comment=Gan phim tat Ctrl+Alt+Shift+V cho IPMICopy khi dang nhap
+Exec=/usr/bin/ipmicopy --register-shortcut
+NoDisplay=true
+Terminal=false
+X-GNOME-Autostart-enabled=true

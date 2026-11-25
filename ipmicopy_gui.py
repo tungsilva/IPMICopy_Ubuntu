@@ -33,18 +33,15 @@ XFCE_CHANNEL = "xfce4-keyboard-shortcuts"
 XFCE_PROP = "/commands/custom/<Primary><Alt><Shift>v"
 
 
-def is_xfce() -> bool:
-    desktop = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":"
-               + os.environ.get("DESKTOP_SESSION", "")).lower()
-    return "xfce" in desktop
-
-
 def ensure_shortcut() -> None:
-    """Tu dong gan Ctrl+Alt+Shift+V -> ipmicopy-paste (GNOME hoac XFCE)."""
-    if is_xfce():
-        ensure_shortcut_xfce()
-    else:
-        ensure_shortcut_gnome()
+    """Gan Ctrl+Alt+Shift+V -> ipmicopy-paste cho moi desktop co mat tren may.
+
+    Khong doan desktop qua XDG_CURRENT_DESKTOP vi trong phien xrdp bien nay
+    co the rong (vd ~/.xsession chi chay xfce4-session). Ghi vao ca xfconf
+    (XFCE) va gsettings (GNOME): desktop nao khong dung thi bo qua, vo hai.
+    """
+    ensure_shortcut_xfce()
+    ensure_shortcut_gnome()
 
 
 def ensure_shortcut_xfce() -> None:
@@ -208,7 +205,10 @@ class App:
 
 
 if __name__ == "__main__":
+    import sys
     ensure_shortcut()
+    if "--register-shortcut" in sys.argv[1:]:
+        sys.exit(0)  # goi tu autostart luc dang nhap: chi gan phim tat, khong mo GUI
     root = tk.Tk()
     App(root)
     root.mainloop()

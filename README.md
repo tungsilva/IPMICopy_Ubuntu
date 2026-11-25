@@ -10,14 +10,17 @@ gõ từng ký tự để "dán" nội dung vào, hỗ trợ cả Unicode/tiến
 Tải file `.deb` đã build sẵn trong repo này và cài:
 
 ```bash
-sudo apt install ./ipmicopy_1.4_all.deb
+sudo apt install ./ipmicopy_1.5_all.deb
 ```
 
 Package tự động:
 - Cài GUI vào `/usr/bin/ipmicopy` và script gõ phím vào `/usr/bin/ipmicopy-paste`.
 - Cài & bật service `ydotoold` (daemon giả lập bàn phím qua `/dev/uinput`).
 - Thêm mục **IPMICopy** vào menu ứng dụng.
-- **Lần đầu mở app**, tự động gắn phím tắt toàn cục `Ctrl+Alt+Shift+V`.
+- **Tự động gắn phím tắt** `Ctrl+Alt+Shift+V` cho mọi user mỗi lần đăng nhập
+  (GNOME và XFCE, qua `/etc/xdg/autostart`) — không cần mở app trước.
+  Phiên đang mở sẵn lúc cài: đăng xuất/đăng nhập lại, hoặc chạy
+  `ipmicopy --register-shortcut` bằng chính user đó.
 
 ## Cách dùng
 
@@ -39,25 +42,19 @@ Troubleshooting bên dưới để kiểm tra xung đột.
 
 ## Build từ source
 
-Yêu cầu: `libgtk-3-dev` không cần thiết nữa (đã bỏ bản C, dùng Python/Tkinter).
-
 ```bash
 sudo apt install -y python3-tk python3-pil python3-pil.imagetk \
   ydotool wl-clipboard xdotool xclip dpkg-dev
 
-# dung thu truoc khi dong goi
-python3 ipmicopy_gui.py
+python3 ipmicopy_gui.py   # dung thu
+./build-deb.sh            # -> ipmicopy_<version>_all.deb (version lay tu packaging/control)
+```
 
-# dong goi thanh .deb
-rm -rf debbuild
-mkdir -p debbuild/DEBIAN debbuild/usr/bin debbuild/usr/share/applications \
-         debbuild/usr/share/ipmicopy debbuild/lib/systemd/system
-cp ipmicopy_gui.py debbuild/usr/bin/ipmicopy
-cp ipmicopy.sh debbuild/usr/bin/ipmicopy-paste
-cp assets/logo.png debbuild/usr/share/ipmicopy/logo.png
-chmod 755 debbuild/usr/bin/ipmicopy debbuild/usr/bin/ipmicopy-paste
-# ... xem debbuild/DEBIAN/control va postinst mau trong repo
-dpkg-deb --build --root-owner-group debbuild ipmicopy_<version>_all.deb
+## Test trước khi cài thật
+
+```bash
+./docker-test/run.sh       # test tu dong trong container Ubuntu 24.04 + XFCE/X11
+./docker-test/run.sh rdp   # container co xrdp o cong 3389 (user/pass: tester/tester)
 ```
 
 ## Cấu trúc project
@@ -66,8 +63,9 @@ dpkg-deb --build --root-owner-group debbuild ipmicopy_<version>_all.deb
 - `ipmicopy.sh` — script thực thi việc đọc clipboard và gõ ký tự (chạy khi
   bấm phím tắt).
 - `assets/logo.png` — logo hiển thị trong app.
-- `debbuild/` — khung thư mục để đóng gói `.deb` (không commit thư mục build
-  tạm, chỉ commit source).
+- `packaging/` — control, postinst, file `.desktop`, autostart, service `ydotoold`.
+- `build-deb.sh` — đóng gói `.deb` từ source.
+- `docker-test/` — môi trường test tự động XFCE/X11.
 
 ## Tinh chỉnh qua biến môi trường
 
@@ -89,9 +87,10 @@ sai) và dùng `xdotool` + `xclip` thay vì `ydotool` + `wl-paste`. Có thể é
 
 ### XFCE (vd. Remote Desktop qua xrdp)
 
-XFCE không đọc phím tắt từ `gsettings`. Khi `XDG_CURRENT_DESKTOP` chứa `XFCE`,
-app sẽ tự đăng ký phím tắt qua `xfconf-query` (channel
-`xfce4-keyboard-shortcuts`). Kiểm tra:
+XFCE không đọc phím tắt từ `gsettings`; app ghi phím tắt vào `xfconf`
+(channel `xfce4-keyboard-shortcuts`) lúc đăng nhập. Kiểm tra **bằng chính user
+đăng nhập RDP, trong phiên XFCE đó** (chạy bằng `root` sẽ xem cấu hình của root,
+luôn ra rỗng):
 
 ```bash
 xfconf-query -c xfce4-keyboard-shortcuts -l -v | grep ipmicopy

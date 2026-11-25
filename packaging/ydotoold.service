@@ -1,0 +1,9 @@
+[Unit]
+Description=ydotool Daemon (required by IPMICopy)
+
+[Service]
+ExecStart=/usr/bin/ydotoold --socket-path=/run/ydotoold.socket --socket-perm=0666
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IPMICopy
+Comment=Bat/tat tinh nang paste clipboard vao console HTML5 IPMI
+Exec=/usr/bin/ipmicopy
+Icon=edit-copy
+Terminal=false
+Categories=Utility;
