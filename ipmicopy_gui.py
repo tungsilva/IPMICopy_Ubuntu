@@ -29,8 +29,39 @@ HINT = "#94a3b8"
 TRACK_OFF = "#d1d5db"
 
 
+XFCE_CHANNEL = "xfce4-keyboard-shortcuts"
+XFCE_PROP = "/commands/custom/<Primary><Alt><Shift>v"
+
+
+def is_xfce() -> bool:
+    desktop = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":"
+               + os.environ.get("DESKTOP_SESSION", "")).lower()
+    return "xfce" in desktop
+
+
 def ensure_shortcut() -> None:
-    """Tu dong gan Ctrl+Alt+Shift+V -> ipmicopy-paste neu chua co (chi ap dung GNOME)."""
+    """Tu dong gan Ctrl+Alt+Shift+V -> ipmicopy-paste (GNOME hoac XFCE)."""
+    if is_xfce():
+        ensure_shortcut_xfce()
+    else:
+        ensure_shortcut_gnome()
+
+
+def ensure_shortcut_xfce() -> None:
+    """XFCE khong doc gsettings, phim tat nam trong xfconf channel xfce4-keyboard-shortcuts."""
+    try:
+        # -n -t string: tao moi neu chua co, ghi de neu da co
+        subprocess.run(
+            ["xfconf-query", "-c", XFCE_CHANNEL, "-p", XFCE_PROP,
+             "-n", "-t", "string", "-s", PASTE_BIN],
+            capture_output=True, timeout=3,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        pass  # khong co xfconf-query, bo qua
+
+
+def ensure_shortcut_gnome() -> None:
+    """Gan phim tat qua gsettings (GNOME)."""
     try:
         current = subprocess.run(
             ["gsettings", "get", SCHEMA, "custom-keybindings"],

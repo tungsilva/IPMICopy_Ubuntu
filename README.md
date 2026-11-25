@@ -10,7 +10,7 @@ gõ từng ký tự để "dán" nội dung vào, hỗ trợ cả Unicode/tiến
 Tải file `.deb` đã build sẵn trong repo này và cài:
 
 ```bash
-sudo apt install ./ipmicopy_1.3_all.deb
+sudo apt install ./ipmicopy_1.4_all.deb
 ```
 
 Package tự động:
@@ -82,9 +82,23 @@ custom shortcut nếu muốn cố định:
 
 ## Nếu máy dùng X11 thay vì Wayland
 
-Script tự nhận diện qua biến `XDG_SESSION_TYPE` và dùng `xdotool` + `xclip`
-thay vì `ydotool` + `wl-paste` — không cần sửa gì, chỉ cần đảm bảo đã cài đủ
-gói phụ thuộc (nằm trong `Depends` của package `.deb`).
+Script tự nhận diện qua `WAYLAND_DISPLAY` / `DISPLAY` (không tin
+`XDG_SESSION_TYPE`, vì trong phiên Remote Desktop xrdp biến này hay bị rỗng hoặc
+sai) và dùng `xdotool` + `xclip` thay vì `ydotool` + `wl-paste`. Có thể ép bằng
+`IPMICOPY_SESSION=x11` hoặc `IPMICOPY_SESSION=wayland`.
+
+### XFCE (vd. Remote Desktop qua xrdp)
+
+XFCE không đọc phím tắt từ `gsettings`. Khi `XDG_CURRENT_DESKTOP` chứa `XFCE`,
+app sẽ tự đăng ký phím tắt qua `xfconf-query` (channel
+`xfce4-keyboard-shortcuts`). Kiểm tra:
+
+```bash
+xfconf-query -c xfce4-keyboard-shortcuts -l -v | grep ipmicopy
+```
+
+Nếu không thấy, thêm tay trong **Settings → Keyboard → Application Shortcuts**:
+command `/usr/bin/ipmicopy-paste`, phím `Ctrl+Alt+Shift+V`.
 
 ## Troubleshooting
 

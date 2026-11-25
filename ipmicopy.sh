@@ -4,7 +4,18 @@
 # input but do not support native clipboard paste.
 set -euo pipefail
 
-SESSION_TYPE="${XDG_SESSION_TYPE:-x11}"
+# Nhan dien Wayland/X11 dua vao socket thuc te thay vi XDG_SESSION_TYPE:
+# trong phien Remote Desktop (xrdp + XFCE) bien nay thuong bi rong, "tty",
+# hoac bi ke thua sai thanh "wayland" tu phien GNOME tai cho.
+if [ -n "${IPMICOPY_SESSION:-}" ]; then
+    SESSION_TYPE="$IPMICOPY_SESSION"
+elif [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    SESSION_TYPE="wayland"
+elif [ -n "${DISPLAY:-}" ]; then
+    SESSION_TYPE="x11"
+else
+    SESSION_TYPE="${XDG_SESSION_TYPE:-x11}"
+fi
 TYPE_DELAY_MS="${IPMICOPY_DELAY_MS:-15}"   # per-keystroke delay, tune if console drops chars
 STARTUP_DELAY_MS="${IPMICOPY_STARTUP_DELAY_MS:-900}"  # cho ky hoi de nha to hop phim tat truoc khi go
 export YDOTOOL_SOCKET="${YDOTOOL_SOCKET:-/run/ydotoold.socket}"
